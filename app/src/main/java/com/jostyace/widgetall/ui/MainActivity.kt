@@ -106,9 +106,25 @@ private fun Home(context: Context) {
         onDispose { ActionStore.removeListener(listener) }
     }
 
-    val status = Privileges.describe(context)
     val storePath = ActionStore.file()?.absolutePath ?: "sin ruta"
     val storeError = ActionStore.lastError
+    var status by remember { mutableStateOf(Privileges.describe(context)) }
+
+    fun probeRoot() {
+        Toast.makeText(context, "Solicitando root…", Toast.LENGTH_SHORT).show()
+        Thread {
+            val result = Privileges.probeRoot()
+            android.os.Handler(android.os.Looper.getMainLooper()).post {
+                status = Privileges.describe(context)
+                val text = if (result.ok) {
+                    "root OK · ${result.output.trim().take(60)}"
+                } else {
+                    "sin root · ${result.output.trim().take(80)}"
+                }
+                Toast.makeText(context, text, Toast.LENGTH_LONG).show()
+            }
+        }.start()
+    }
 
     fun reloadAll() {
         ActionStore.reload()
@@ -188,6 +204,24 @@ private fun Home(context: Context) {
                     color = MaterialTheme.colorScheme.error,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
                 )
+            }
+
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                modifier = Modifier.padding(horizontal = 10.dp)
+            ) {
+                TextButton(
+                    onClick = { probeRoot() },
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
+                ) {
+                    Text("Probar root", fontSize = 11.sp)
+                }
+                TextButton(
+                    onClick = { reloadAll() },
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
+                ) {
+                    Text("Recargar JSON", fontSize = 11.sp)
+                }
             }
 
             Spacer(Modifier.height(6.dp))

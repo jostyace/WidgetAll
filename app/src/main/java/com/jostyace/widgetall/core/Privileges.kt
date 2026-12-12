@@ -46,6 +46,19 @@ object Privileges {
         return rootAvailable
     }
 
+    /**
+     * Fuerza una comprobación real de root: ejecuta `su -c id`, lo que hace que
+     * Magisk/KernelSU muestre el diálogo de concesión si aún no lo ha hecho.
+     */
+    fun probeRoot(): ExecResult {
+        val result = exec(listOf("su", "-c", "id"), 25, "root")
+        if (result.ok) {
+            rootChecked = true
+            rootAvailable = true
+        }
+        return result
+    }
+
     fun hasShizuku(context: Context): Boolean {
         if (shizukuChecked) return shizukuAvailable
         synchronized(this) {
