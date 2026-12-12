@@ -17,10 +17,29 @@ android {
         versionName = "0.1.0"
     }
 
+    signingConfigs {
+        create("stable") {
+            storeFile = file("../keystore/widgetall.keystore")
+            storePassword = "widgetall"
+            keyAlias = "widgetall"
+            keyPassword = "widgetall"
+        }
+        getByName("debug") {
+            storeFile = file("../keystore/widgetall.keystore")
+            storePassword = "widgetall"
+            keyAlias = "widgetall"
+            keyPassword = "widgetall"
+        }
+    }
+
     buildTypes {
-        release {
+        getByName("debug") {
+            signingConfig = signingConfigs.getByName("debug")
+        }
+        getByName("release") {
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            signingConfig = signingConfigs.getByName("stable")
         }
     }
 
