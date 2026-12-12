@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "actions": [
+    {
+      "id": "freeze_pkg",
+      "label": "Congelar paquete",
+      "icon": "freeze",
+      "type": "BUTTON",
+      "privilege": "AUTO",
+      "description": "Cambia com.example.app por el paquete real.",
+      "steps": [
+        { "type": "shell", "cmd": "pm disable-user --user 0 com.example.app" },
+        { "type": "toast", "text": "Congelado" }
+      ]
+    },
+    {
+      "id": "toggle_server",
+      "label": "Servidor",
+      "icon": "server",
+      "type": "TOGGLE",
+      "privilege": "AUTO",
+      "onSteps": [
+        { "type": "shell", "cmd": "cd /sdcard/WidgetAll && nohup sh -c \"while true; do date >> server.log; sleep 60; done\" >/dev/null 2>&1 &" }
+      ],
+      "offSteps": [
+        { "type": "shell", "cmd": "pkill -f server.log" }
+      ]
+    }
+  ]
+}
